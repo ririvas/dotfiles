@@ -21,6 +21,7 @@ files_to_link=(
     ".config/nvim/lazy-lock.json"
     ".config/nvim/lazyvim.json"
     ".config/nvim/lua"
+    ".config/starship.toml"
     # Add more files as needed
 )
 
