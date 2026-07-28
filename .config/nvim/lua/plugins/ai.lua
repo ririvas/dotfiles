@@ -57,8 +57,38 @@ return {
 	{
 		"olimorris/codecompanion.nvim",
 		cmd = { "CodeCompanion" },
+		keys = {
+			{
+				"<leader>aa",
+				function()
+					vim.cmd("CodeCompanionChat adapter=opencode")
+				end,
+				desc = "Open CodeCompanion (opencode)",
+			},
+			{
+				"<leader>ae",
+				function()
+					vim.cmd("CodeCompanionChat close")
+				end,
+				desc = "Close CodeCompanion",
+			},
+		},
 		config = function()
-			require("codecompanion").setup()
+			require("codecompanion").setup({
+				strategies = {
+					chat = {
+						auto_insert_mode = true,
+					},
+				},
+				interactions = {
+					chat = {
+						adapter = {
+							name = "opencode",
+							model = "opencode/gpt-5.5",
+						},
+					},
+				},
+			})
 		end,
 	},
 
