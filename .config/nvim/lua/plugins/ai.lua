@@ -61,4 +61,71 @@ return {
 			require("codecompanion").setup()
 		end,
 	},
+
+	{
+		"nickjvandyke/opencode.nvim",
+		version = "*", -- Latest stable release
+		dependencies = { "folke/which-key.nvim" },
+		init = function()
+			---@type opencode.Opts
+			vim.g.opencode_opts = {
+				-- Your configuration, if any; goto definition on the type for details
+			}
+			require("which-key").add({
+				{ "<leader>o", group = "OpenCode", mode = { "n", "x" } },
+			})
+		end,
+		keys = {
+			{
+				"<leader>oa",
+				function()
+					require("opencode").ask("@this: ")
+				end,
+				mode = { "n", "x" },
+				desc = "Ask OpenCode…",
+			},
+			{
+				"<leader>os",
+				function()
+					require("opencode").select()
+				end,
+				mode = { "n", "x" },
+				desc = "Select OpenCode…",
+			},
+			{
+				"<leader>oo",
+				function()
+					return require("opencode").operator("@this ")
+				end,
+				mode = { "n", "x" },
+				desc = "Append range to OpenCode",
+				expr = true,
+			},
+			{
+				"<leader>ol",
+				function()
+					return require("opencode").operator("@this ") .. "_"
+				end,
+				mode = "n",
+				desc = "Append line to OpenCode",
+				expr = true,
+			},
+			{
+				"<leader>ou",
+				function()
+					require("opencode").command("session.half.page.up")
+				end,
+				mode = "n",
+				desc = "Scroll OpenCode up",
+			},
+			{
+				"<leader>od",
+				function()
+					require("opencode").command("session.half.page.down")
+				end,
+				mode = "n",
+				desc = "Scroll OpenCode down",
+			},
+		},
+	},
 }
