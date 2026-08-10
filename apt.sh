@@ -1,8 +1,8 @@
 if [ "$(. /etc/os-release && echo "$ID")" = "ubuntu" ]; then
-  add-apt-repository ppa:longsleep/golang-backports
+    add-apt-repository ppa:longsleep/golang-backports
 else
-  echo "deb https://deb.debian.org/debian bookworm-backports main" \
-    > /etc/apt/sources.list.d/backports.list
+    echo "deb https://deb.debian.org/debian bookworm-backports main" \
+        >/etc/apt/sources.list.d/backports.list
 fi
 apt update
 

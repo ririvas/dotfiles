@@ -5,7 +5,7 @@ return {
 		event = "InsertEnter",
 		init = function()
 			-- Default to disabled, toggle with command
-			vim.g.copilot_enabled = 0
+			vim.g.copilot_enabled = 1
 		end,
 	},
 	-- Copilot Chat
