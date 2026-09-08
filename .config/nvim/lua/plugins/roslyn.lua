@@ -6,26 +6,9 @@ return {
 			filewatching = "roslyn",
 			keymap_prefix = "<leader>r",
 		},
-		config = function()
-			-- Use one of the methods in the Integration section to compose the command.
-
-			local roslyn_base_path = vim.fs.joinpath(vim.fn.stdpath("data"), "roslyn")
-			local rzls_base_path = vim.fs.joinpath(vim.fn.stdpath("data"), "rzls")
-
-			local cmd = {
-				"dotnet",
-				vim.fs.joinpath(roslyn_base_path, "Microsoft.CodeAnalysis.LanguageServer.dll"),
-				"--stdio",
-				"--logLevel=Information",
-				"--extensionLogDirectory=" .. vim.fs.dirname(vim.lsp.get_log_path()),
-				"--razorSourceGenerator="
-					.. vim.fs.joinpath(rzls_base_path, "Microsoft.CodeAnalysis.Razor.Compiler.dll"),
-				"--razorDesignTimePath="
-					.. vim.fs.joinpath(rzls_base_path, "Targets", "Microsoft.NET.Sdk.Razor.DesignTime.targets"),
-			}
-
+		config = function(_, opts)
+			require("roslyn").setup(opts)
 			vim.lsp.config("roslyn", {
-				cmd = cmd,
 				settings = {
 					["csharp|inlay_hints"] = {
 						csharp_enable_inlay_hints_for_implicit_object_creation = true,
