@@ -31,6 +31,21 @@ return {
 				},
 			})
 			vim.lsp.enable("roslyn")
+
+			-- Razor co-hosting: the bridge creates hidden "__virtual.html" buffers
+			-- that need the HTML LSP to attach for completion/hover in HTML sections.
+			vim.api.nvim_create_autocmd("BufAdd", {
+				pattern = "*__virtual.html",
+				callback = function(args)
+					vim.bo[args.buf].filetype = "html"
+				end,
+			})
+
+			vim.lsp.config("html", {
+				cmd = { "vscode-html-language-server", "--stdio" },
+				filetypes = { "html" },
+			})
+			vim.lsp.enable("html")
 		end,
 		-- init = function()
 		-- 	-- We add the Razor file types before the plugin loads.
