@@ -6,12 +6,15 @@ This repository contains user dotfiles and scripts for setting up a Linux
 development environment. The main package bootstrap script supports Debian
 stable (including Crostini) and Ubuntu LTS; user-level tools are installed by
 the focused scripts in the repository. Go-installed tools use
-`$HOME/.local/bin`.
+`$HOME/.local/bin`. Focused scripts live under `scripts/`, and home-directory
+sources live under `dotfiles/home/`.
 
 ## Safety and ownership
 
 - Run `install.sh` as the normal user. It must reject root execution.
-- Only the system package stage may use `sudo`, and it must invoke `apt.sh` specifically. Dotfile and user-tool scripts must run as the invoking user.
+- Only the system package stage may use `sudo`, and it must invoke
+  `scripts/system/apt.sh` specifically. Dotfile and user-tool scripts must run
+  as the invoking user.
 - Never delete or overwrite existing home-directory files during dotfile installation. Move conflicts to a clearly named backup directory and preserve their relative paths.
 - Do not run installers, network downloads, or privileged commands as part of routine validation. Prefer syntax checks and the installer's `--dry-run` option.
 - Treat existing user changes as intentional. Inspect diffs before editing files that already have local modifications.

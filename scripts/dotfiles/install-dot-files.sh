@@ -2,7 +2,9 @@
 
 set -Eeuo pipefail
 
-DOTFILES_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+REPO_DIR="$(cd -- "$SCRIPT_DIR/../.." && pwd -P)"
+DOTFILES_HOME="$REPO_DIR/dotfiles/home"
 BASH_PROFILE="$HOME/.bash_profile"
 BASHRC="$HOME/.bashrc"
 BACKUP_DIR=
@@ -38,7 +40,7 @@ backup_target() {
 }
 
 for file in "${files_to_link[@]}"; do
-    source_path="$DOTFILES_DIR/$file"
+    source_path="$DOTFILES_HOME/$file"
     target_path="$HOME/$file"
 
     if [[ ! -e "$source_path" && ! -L "$source_path" ]]; then

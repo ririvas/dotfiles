@@ -17,7 +17,7 @@ user; only the system package stage uses sudo.
 
 Options:
   --dry-run          Show the stages without running them
-  --skip-system      Skip apt packages (apt.sh)
+  --skip-system      Skip apt packages (scripts/system/apt.sh)
   --skip-dotfiles    Skip linking dotfiles into your home directory
   --skip-user-tools  Skip curl, npm, Cargo, Go, uv, and .NET setup
   -h, --help         Show this help
@@ -68,18 +68,19 @@ if [[ "$DRY_RUN" == false && "$SKIP_SYSTEM" == false ]] && ! command -v sudo >/d
 fi
 
 run_system_packages() {
+    local script_path="$SCRIPT_DIR/scripts/system/apt.sh"
     printf '\n==> Installing system packages (only this stage uses sudo)\n'
     if [[ "$DRY_RUN" == true ]]; then
-        printf 'DRY RUN: sudo %q\n' "$SCRIPT_DIR/apt.sh"
+        printf 'DRY RUN: sudo %q\n' "$script_path"
         return
     fi
 
-    sudo "$SCRIPT_DIR/apt.sh"
+    sudo "$script_path"
 }
 
 run_user_script() {
     local script_name=$1
-    local script_path="$SCRIPT_DIR/$script_name"
+    local script_path="$SCRIPT_DIR/scripts/$script_name"
 
     [[ -x "$script_path" ]] || die "missing or non-executable script: $script_path"
     printf '\n==> Running %s as %s\n' "$script_name" "$(id -un)"
@@ -104,7 +105,7 @@ run_user_script() {
 }
 
 run_curl_installers() {
-    local script_path="$SCRIPT_DIR/curl.sh"
+    local script_path="$SCRIPT_DIR/scripts/tools/curl.sh"
 
     [[ -x "$script_path" ]] || die "missing or non-executable script: $script_path"
     printf '\n==> Running curl.sh as %s\n' "$(id -un)"
@@ -113,8 +114,7 @@ run_curl_installers() {
         return
     fi
 
-    # curl.sh downloads dotnet-install.sh into its current directory. Use a
-    # temporary directory so the download cannot overwrite the tracked copy.
+    # Keep curl.sh's downloaded dotnet installer outside the repository.
     (
         local work_dir
         work_dir="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-install.XXXXXX")"
@@ -129,16 +129,16 @@ if [[ "$SKIP_SYSTEM" == false ]]; then
 fi
 
 if [[ "$SKIP_DOTFILES" == false ]]; then
-    run_user_script install-dot-files.sh
+    run_user_script dotfiles/install-dot-files.sh
 fi
 
 if [[ "$SKIP_USER_TOOLS" == false ]]; then
     run_curl_installers
-    run_user_script npm.sh
-    run_user_script cargo.sh
-    run_user_script go.sh
-    run_user_script uv.sh
-    run_user_script dotnettools.sh
+    run_user_script tools/npm.sh
+    run_user_script tools/cargo.sh
+    run_user_script tools/go.sh
+    run_user_script tools/uv.sh
+    run_user_script tools/dotnettools.sh
 fi
 
 printf '\nSetup complete. Open a new shell to load updated profile settings.\n'
