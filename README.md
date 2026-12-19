@@ -26,14 +26,17 @@ and interactive helper block alone.
 ```text
 ./install.sh --dry-run          # Show stages without running them
 ./install.sh --skip-system      # Skip apt packages (no sudo required)
-./install.sh --skip-dotfiles    # Skip home-directory links
-./install.sh --skip-user-tools  # Skip curl, npm, Cargo, Go, uv, and .NET setup
+./install.sh --skip-dotfiles    # Skip dotfile links and shell PATH setup
+./install.sh --skip-user-tools  # Skip curl, npm, Cargo, Go, uv, .NET, and Neovim
 ./install.sh --help
 ```
 
 Run `--skip-system --skip-user-tools` to install only the dotfiles. Do not run
 `install.sh` with `sudo`; it intentionally rejects root execution to prevent
 user files and tools from being installed with root ownership.
+
+If you use `--skip-dotfiles`, Neovim still installs to `~/.local/bin/nvim`, but
+your shell must already include `~/.local/bin` in `PATH`.
 
 ## Individual setup scripts
 
@@ -44,8 +47,11 @@ The focused scripts can also be run separately as your user, except
   back up conflicts, and add idempotent Bash startup hooks.
 - `scripts/system/apt.sh` — install system packages on Debian stable or Ubuntu
   LTS, including `bat`, `fzf`, and `jq`.
-- `scripts/tools/` — user-level installers for `curl`, `npm`, Cargo, Go, `uv`,
-  and .NET. Cargo installs `git-delta`; Go tools install to `~/.local/bin`,
+- `scripts/tools/neovim.sh` — install or update Neovim from the official stable
+  Linux archive. Versioned releases live under `~/.local/opt/nvim`; the active
+  version is exposed as `~/.local/bin/nvim`, and old releases are retained.
+- Other scripts in `scripts/tools/` install `curl`, `npm`, Cargo, Go, `uv`, and
+  .NET tools. Cargo installs `git-delta`; Go tools install to `~/.local/bin`,
   including Mike Farah's `yq`. The .NET setup installs `netcoredbg` for
   Neovim's debugger, `dotnet-counters`, `dotnet-dump`, `dotnet-trace`, and
   `dotnet-outdated-tool` (`dotnet outdated`).

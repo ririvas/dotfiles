@@ -4,13 +4,25 @@ if [[ $- != *i* ]]; then
     return 0
 fi
 
-# Keep user-installed commands available in both login and non-login shells.
-for user_bin in "$HOME/.local/bin" "$HOME/.cargo/bin"; do
-    case ":$PATH:" in
-        *":$user_bin:"*) ;;
-        *) PATH="$user_bin:$PATH" ;;
-    esac
-done
+# Prefer user-installed commands in both login and non-login shells.
+path_prepend_unique() {
+    local requested_path=$1
+    local entry
+    local -a path_entries=()
+    local new_path=$requested_path
+
+    IFS=: read -r -a path_entries <<<"${PATH:-}"
+    for entry in "${path_entries[@]}"; do
+        [[ "$entry" == "$requested_path" ]] && continue
+        new_path+=":$entry"
+    done
+
+    PATH=$new_path
+}
+
+path_prepend_unique "$HOME/.cargo/bin"
+path_prepend_unique "$HOME/.local/bin"
+unset -f path_prepend_unique
 export PATH
 
 # Debian and Ubuntu package bat as batcat to avoid a command-name conflict.

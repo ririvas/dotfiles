@@ -18,8 +18,8 @@ user; only the system package stage uses sudo.
 Options:
   --dry-run          Show the stages without running them
   --skip-system      Skip apt packages (scripts/system/apt.sh)
-  --skip-dotfiles    Skip linking dotfiles into your home directory
-  --skip-user-tools  Skip curl, npm, Cargo, Go, uv, and .NET setup
+  --skip-dotfiles    Skip dotfile links and managed shell PATH setup
+  --skip-user-tools  Skip curl, npm, Cargo, Go, uv, .NET, and Neovim setup
   -h, --help         Show this help
 
 The system package stage supports Debian stable (including Crostini) and Ubuntu
@@ -134,6 +134,7 @@ fi
 
 if [[ "$SKIP_USER_TOOLS" == false ]]; then
     run_curl_installers
+    run_user_script tools/neovim.sh
     run_user_script tools/npm.sh
     run_user_script tools/cargo.sh
     run_user_script tools/go.sh
