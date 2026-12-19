@@ -4,6 +4,7 @@ set -Eeuo pipefail
 
 DOTFILES_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 BASH_PROFILE="$HOME/.bash_profile"
+BASHRC="$HOME/.bashrc"
 BACKUP_DIR=
 
 files_to_link=(
@@ -17,6 +18,7 @@ files_to_link=(
     ".config/nvim/lazyvim.json"
     ".config/nvim/lua"
     ".config/starship.toml"
+    ".config/dotfiles/interactive.bash"
 )
 
 backup_target() {
@@ -75,4 +77,22 @@ if ! grep -Fq -- "$profile_marker" "$BASH_PROFILE"; then
     printf 'Added default profile loader to %s\n' "$BASH_PROFILE"
 else
     printf '%s already contains the default profile loader\n' "$BASH_PROFILE"
+fi
+
+if [[ ! -e "$BASHRC" ]]; then
+    touch -- "$BASHRC"
+    printf 'Created %s\n' "$BASHRC"
+fi
+
+bashrc_marker='# Managed by dotfiles install-dot-files.sh: interactive Bash helpers'
+if ! grep -Fq -- "$bashrc_marker" "$BASHRC"; then
+    {
+        printf '\n%s\n' "$bashrc_marker"
+        printf 'if [[ $- == *i* && -r "$HOME/.config/dotfiles/interactive.bash" ]]; then\n'
+        printf '    source "$HOME/.config/dotfiles/interactive.bash"\n'
+        printf 'fi\n'
+    } >>"$BASHRC"
+    printf 'Added interactive Bash helpers to %s\n' "$BASHRC"
+else
+    printf '%s already contains the interactive Bash helper loader\n' "$BASHRC"
 fi

@@ -22,8 +22,9 @@ Options:
   --skip-user-tools  Skip curl, npm, Cargo, Go, uv, and .NET setup
   -h, --help         Show this help
 
-The system package stage supports Debian 12 and Ubuntu. Existing dotfiles that
-conflict with repository links are moved into ~/.dotfiles_backup_*/.
+The system package stage supports Debian stable (including Crostini) and Ubuntu
+LTS. Existing dotfiles that conflict with repository links are moved into
+~/.dotfiles_backup_*/.
 EOF
 }
 
@@ -97,7 +98,7 @@ run_user_script() {
             . "$HOME/.cargo/env"
         fi
 
-        export PATH="$HOME/.local/bin:$HOME/.dotnet:$HOME/.dotnet/tools:$HOME/go/bin:$PATH"
+        export PATH="$HOME/.local/bin:$HOME/.dotnet:$HOME/.dotnet/tools:$PATH"
         "$script_path"
     )
 }

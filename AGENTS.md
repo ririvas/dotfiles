@@ -2,7 +2,11 @@
 
 ## Repository purpose
 
-This repository contains user dotfiles and scripts for setting up a Linux development environment. The main package bootstrap script supports Debian 12 and Ubuntu; user-level tools are installed by the focused scripts in the repository.
+This repository contains user dotfiles and scripts for setting up a Linux
+development environment. The main package bootstrap script supports Debian
+stable (including Crostini) and Ubuntu LTS; user-level tools are installed by
+the focused scripts in the repository. Go-installed tools use
+`$HOME/.local/bin`.
 
 ## Safety and ownership
 

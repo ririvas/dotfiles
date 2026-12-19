@@ -12,9 +12,17 @@ return {
       local dap = require("dap")
 
       -- .NET debugging adapter
+      local netcoredbg_command = vim.fn.expand("~/.local/share/netcoredbg/netcoredbg")
+      if vim.fn.executable(netcoredbg_command) ~= 1 then
+        netcoredbg_command = vim.fn.exepath("netcoredbg")
+      end
+      if netcoredbg_command == "" then
+        netcoredbg_command = "/usr/local/bin/netcoredbg/netcoredbg"
+      end
+
       dap.adapters.coreclr = {
         type = "executable",
-        command = "/usr/local/bin/netcoredbg/netcoredbg",
+        command = netcoredbg_command,
         args = { "--interpreter=vscode" },
       }
 
