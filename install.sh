@@ -1,0 +1,143 @@
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+DRY_RUN=false
+SKIP_SYSTEM=false
+SKIP_DOTFILES=false
+SKIP_USER_TOOLS=false
+
+usage() {
+    cat <<'EOF'
+Usage: ./install.sh [options]
+
+Install this repository's dotfiles and development tools. Run as your normal
+user; only the system package stage uses sudo.
+
+Options:
+  --dry-run          Show the stages without running them
+  --skip-system      Skip apt packages (apt.sh)
+  --skip-dotfiles    Skip linking dotfiles into your home directory
+  --skip-user-tools  Skip curl, npm, Cargo, Go, uv, and .NET setup
+  -h, --help         Show this help
+
+The system package stage supports Debian 12 and Ubuntu. Existing dotfiles that
+conflict with repository links are moved into ~/.dotfiles_backup_*/.
+EOF
+}
+
+die() {
+    printf 'install.sh: %s\n' "$*" >&2
+    exit 1
+}
+
+while (($# > 0)); do
+    case "$1" in
+        --dry-run)
+            DRY_RUN=true
+            ;;
+        --skip-system)
+            SKIP_SYSTEM=true
+            ;;
+        --skip-dotfiles)
+            SKIP_DOTFILES=true
+            ;;
+        --skip-user-tools)
+            SKIP_USER_TOOLS=true
+            ;;
+        -h | --help)
+            usage
+            exit 0
+            ;;
+        *)
+            usage >&2
+            die "unknown option: $1"
+            ;;
+    esac
+    shift
+done
+
+if ((EUID == 0)); then
+    die "do not run the installer as root; run it as your user so user files keep the correct ownership"
+fi
+
+if [[ "$DRY_RUN" == false && "$SKIP_SYSTEM" == false ]] && ! command -v sudo >/dev/null 2>&1; then
+    die "sudo is required for the system package stage; use --skip-system to omit it"
+fi
+
+run_system_packages() {
+    printf '\n==> Installing system packages (only this stage uses sudo)\n'
+    if [[ "$DRY_RUN" == true ]]; then
+        printf 'DRY RUN: sudo %q\n' "$SCRIPT_DIR/apt.sh"
+        return
+    fi
+
+    sudo "$SCRIPT_DIR/apt.sh"
+}
+
+run_user_script() {
+    local script_name=$1
+    local script_path="$SCRIPT_DIR/$script_name"
+
+    [[ -x "$script_path" ]] || die "missing or non-executable script: $script_path"
+    printf '\n==> Running %s as %s\n' "$script_name" "$(id -un)"
+    if [[ "$DRY_RUN" == true ]]; then
+        printf 'DRY RUN: %q\n' "$script_path"
+        return
+    fi
+
+    (
+        if [[ -s "$HOME/.nvm/nvm.sh" ]]; then
+            # shellcheck disable=SC1091
+            . "$HOME/.nvm/nvm.sh"
+        fi
+        if [[ -s "$HOME/.cargo/env" ]]; then
+            # shellcheck disable=SC1091
+            . "$HOME/.cargo/env"
+        fi
+
+        export PATH="$HOME/.local/bin:$HOME/.dotnet:$HOME/.dotnet/tools:$HOME/go/bin:$PATH"
+        "$script_path"
+    )
+}
+
+run_curl_installers() {
+    local script_path="$SCRIPT_DIR/curl.sh"
+
+    [[ -x "$script_path" ]] || die "missing or non-executable script: $script_path"
+    printf '\n==> Running curl.sh as %s\n' "$(id -un)"
+    if [[ "$DRY_RUN" == true ]]; then
+        printf 'DRY RUN: %q (from a temporary working directory)\n' "$script_path"
+        return
+    fi
+
+    # curl.sh downloads dotnet-install.sh into its current directory. Use a
+    # temporary directory so the download cannot overwrite the tracked copy.
+    (
+        local work_dir
+        work_dir="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-install.XXXXXX")"
+        trap 'rm -rf -- "$work_dir"' EXIT
+        cd -- "$work_dir"
+        "$script_path"
+    )
+}
+
+if [[ "$SKIP_SYSTEM" == false ]]; then
+    run_system_packages
+fi
+
+if [[ "$SKIP_DOTFILES" == false ]]; then
+    run_user_script install-dot-files.sh
+fi
+
+if [[ "$SKIP_USER_TOOLS" == false ]]; then
+    run_curl_installers
+    run_user_script npm.sh
+    run_user_script cargo.sh
+    run_user_script go.sh
+    run_user_script uv.sh
+    run_user_script dotnettools.sh
+fi
+
+printf '\nSetup complete. Open a new shell to load updated profile settings.\n'

@@ -1,18 +1,13 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-# Path to user's .bash_profile
+set -Eeuo pipefail
+
+DOTFILES_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 BASH_PROFILE="$HOME/.bash_profile"
-DEFAULT_PROFILE=".default_bash_profile"
+BACKUP_DIR=
 
-# Check if .bash_profile exists
-if [ ! -f "$BASH_PROFILE" ]; then
-    touch "$BASH_PROFILE"
-    echo "Created $BASH_PROFILE"
-fi
-
-# Define an array of files to symlink
 files_to_link=(
-    "$DEFAULT_PROFILE"
+    ".default_bash_profile"
     ".screenrc"
     ".git-completion.bash"
     ".git-prompt.sh"
@@ -22,52 +17,62 @@ files_to_link=(
     ".config/nvim/lazyvim.json"
     ".config/nvim/lua"
     ".config/starship.toml"
-    # Add more files as needed
 )
 
-# Get the absolute path of the dotfiles directory
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+backup_target() {
+    local relative_path=$1
+    local target_path=$2
+    local backup_path
 
-# Create backup directory with timestamp
-BACKUP_DIR="$HOME/.dotfiles_backup_$(date +%Y%m%d_%H%M%S)"
-mkdir -p "$BACKUP_DIR"
+    if [[ -z "$BACKUP_DIR" ]]; then
+        BACKUP_DIR="$(mktemp -d "$HOME/.dotfiles_backup_$(date +%Y%m%d_%H%M%S)_XXXXXX")"
+        printf 'Created backup directory: %s\n' "$BACKUP_DIR"
+    fi
 
-# Loop through the files and symlink them to home directory
+    backup_path="$BACKUP_DIR/$relative_path"
+    mkdir -p -- "$(dirname -- "$backup_path")"
+    mv -- "$target_path" "$backup_path"
+    printf 'Backed up %s to %s\n' "$target_path" "$backup_path"
+}
+
 for file in "${files_to_link[@]}"; do
     source_path="$DOTFILES_DIR/$file"
     target_path="$HOME/$file"
 
-    # Create parent directory if it doesn't exist
-    target_dir=$(dirname "$target_path")
-    if [ ! -d "$target_dir" ]; then
-        mkdir -p "$target_dir"
-        echo "Created directory: $target_dir"
+    if [[ ! -e "$source_path" && ! -L "$source_path" ]]; then
+        printf 'Warning: source not found, skipping: %s\n' "$source_path" >&2
+        continue
     fi
 
-    if [ -e "$source_path" ]; then # Use -e to check if file or directory exists
-        if [ ! -e "$target_path" ]; then
-            # File/directory doesn't exist - create symlink
-            ln -sf "$source_path" "$target_path"
-            echo "Symlinked $file to $HOME/"
-        elif [ -L "$target_path" ]; then
-            # Already a symlink
-            echo "$target_path is already a symlink"
-        else
-            # Exists but is not a symlink
-            echo "Backing up existing $target_path to $BACKUP_DIR/"
-            cp -R "$target_path" "$BACKUP_DIR/"
-            rm -rf "$target_path"
-            ln -sf "$source_path" "$target_path"
-            echo "Replaced $target_path with symlink"
-        fi
-    else
-        echo "Warning: $file not found in $DOTFILES_DIR"
+    mkdir -p -- "$(dirname -- "$target_path")"
+
+    if [[ -L "$target_path" ]] && [[ "$(readlink -- "$target_path")" == "$source_path" ]]; then
+        printf 'Already linked: %s\n' "$target_path"
+        continue
     fi
+
+    if [[ -e "$target_path" || -L "$target_path" ]]; then
+        backup_target "$file" "$target_path"
+    fi
+
+    ln -s -- "$source_path" "$target_path"
+    printf 'Linked %s -> %s\n' "$target_path" "$source_path"
 done
-# Check if .bash_profile already sources .default_bash_profile
-if ! grep -q "source .*${DEFAULT_PROFILE}" "$BASH_PROFILE"; then
-    echo -e "\n# Source default bash profile\nif [ -f \"$HOME/$DEFAULT_PROFILE\" ]; then\n    source \"$HOME/$DEFAULT_PROFILE\"\nfi" >>"$BASH_PROFILE"
-    echo "Added source command to $BASH_PROFILE"
+
+if [[ ! -e "$BASH_PROFILE" ]]; then
+    touch -- "$BASH_PROFILE"
+    printf 'Created %s\n' "$BASH_PROFILE"
+fi
+
+profile_marker='# Managed by dotfiles install-dot-files.sh'
+if ! grep -Fq -- "$profile_marker" "$BASH_PROFILE"; then
+    {
+        printf '\n%s\n' "$profile_marker"
+        printf 'if [ -f "$HOME/.default_bash_profile" ]; then\n'
+        printf '    source "$HOME/.default_bash_profile"\n'
+        printf 'fi\n'
+    } >>"$BASH_PROFILE"
+    printf 'Added default profile loader to %s\n' "$BASH_PROFILE"
 else
-    echo "$BASH_PROFILE already sources $DEFAULT_PROFILE"
+    printf '%s already contains the default profile loader\n' "$BASH_PROFILE"
 fi
