@@ -92,8 +92,17 @@ packages=(
     btop
     build-essential
     gh
+    ripgrep
+    screen
+    xclip
+    nmap
+    net-tools
+    dnsutils
+    wireshark
+    lnav
+    libsecret-1-0
 )
-apt-get install -y "${packages[@]}"
+DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}"
 
 if [[ "$distro" == debian ]]; then
     apt-get install -y -t "$backports_suite" golang-go

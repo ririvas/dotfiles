@@ -13,11 +13,11 @@ usage() {
 Usage: ./install.sh [options]
 
 Install this repository's dotfiles and development tools. Run as your normal
-user; only the system package stage uses sudo.
+user; only the system stage uses sudo.
 
 Options:
   --dry-run          Show the stages without running them
-  --skip-system      Skip apt packages (scripts/system/apt.sh)
+  --skip-system      Skip apt packages and sudo curl installers (no sudo)
   --skip-dotfiles    Skip dotfile links and managed shell PATH setup
   --skip-user-tools  Skip curl, npm, Cargo, Go, uv, .NET, and Neovim setup
   -h, --help         Show this help
@@ -69,7 +69,20 @@ fi
 
 run_system_packages() {
     local script_path="$SCRIPT_DIR/scripts/system/apt.sh"
-    printf '\n==> Installing system packages (only this stage uses sudo)\n'
+    [[ -x "$script_path" ]] || die "missing or non-executable script: $script_path"
+    printf '\n==> Installing system packages (uses sudo)\n'
+    if [[ "$DRY_RUN" == true ]]; then
+        printf 'DRY RUN: sudo %q\n' "$script_path"
+        return
+    fi
+
+    sudo "$script_path"
+}
+
+run_sudo_curl_installers() {
+    local script_path="$SCRIPT_DIR/scripts/tools/sudocurl.sh"
+    [[ -x "$script_path" ]] || die "missing or non-executable script: $script_path"
+    printf '\n==> Running tools/sudocurl.sh (uses sudo)\n'
     if [[ "$DRY_RUN" == true ]]; then
         printf 'DRY RUN: sudo %q\n' "$script_path"
         return
@@ -126,6 +139,7 @@ run_curl_installers() {
 
 if [[ "$SKIP_SYSTEM" == false ]]; then
     run_system_packages
+    run_sudo_curl_installers
 fi
 
 if [[ "$SKIP_DOTFILES" == false ]]; then

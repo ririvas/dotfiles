@@ -12,9 +12,9 @@ sources live under `dotfiles/home/`.
 ## Safety and ownership
 
 - Run `install.sh` as the normal user. It must reject root execution.
-- Only the system package stage may use `sudo`, and it must invoke
-  `scripts/system/apt.sh` specifically. Dotfile and user-tool scripts must run
-  as the invoking user.
+- Only the system stage may use `sudo`, and it must invoke
+  `scripts/system/apt.sh` and `scripts/tools/sudocurl.sh` specifically. Dotfile
+  and user-tool scripts must run as the invoking user.
 - Never delete or overwrite existing home-directory files during dotfile installation. Move conflicts to a clearly named backup directory and preserve their relative paths.
 - Do not run installers, network downloads, or privileged commands as part of routine validation. Prefer syntax checks and the installer's `--dry-run` option.
 - Treat existing user changes as intentional. Inspect diffs before editing files that already have local modifications.

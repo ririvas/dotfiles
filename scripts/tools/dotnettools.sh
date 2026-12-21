@@ -24,6 +24,23 @@ install_or_update_global_tool dotnet-counters
 install_or_update_global_tool dotnet-dump
 install_or_update_global_tool dotnet-trace
 install_or_update_global_tool dotnet-outdated-tool
+if awk -F. '$1 >= 11 { found = 1 } END { exit !found }' <<<"$(dotnet --list-sdks)"; then
+    install_or_update_global_tool csharprepl
+else
+    install_or_update_global_tool csharprepl --version 0.9.2
+fi
+install_or_update_global_tool dotnet-ef
+install_or_update_global_tool dotnet-gcdump
+install_or_update_global_tool dotnet-heapview
+install_or_update_global_tool dotnet-symbol
+install_or_update_global_tool dotnet-trx
+install_or_update_global_tool ilspycmd
+install_or_update_global_tool linux-dev-certs
+install_or_update_global_tool microsoft.openapi.kiota
+install_or_update_global_tool microsoft.sqlpackage
+install_or_update_global_tool microsoft.web.librarymanager.cli
+install_or_update_global_tool roslynator.dotnet.cli
+install_or_update_global_tool swashbuckle.aspnetcore.cli
 
 NETCOREDBG_WORK_DIR=
 NETCOREDBG_STAGE_DIR=

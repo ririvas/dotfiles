@@ -11,10 +11,10 @@ Run the installer as your normal user from a clone of this repository:
 ```
 
 The installer runs the setup scripts in order. It uses `sudo` only for
-`scripts/system/apt.sh`; dotfile linking and all language/tool installers run as
-your user. The apt stage supports Debian stable (including Crostini) and Ubuntu
-LTS. Review the scripts before running the full setup: tool setup uses upstream
-installers and package managers.
+`scripts/system/apt.sh` and `scripts/tools/sudocurl.sh`; dotfile linking and all
+user-level tool installers run as your user. The apt stage supports Debian
+stable (including Crostini) and Ubuntu LTS. Review the scripts before running
+the full setup: tool setup uses upstream installers and package managers.
 
 Existing files that conflict with dotfile links are moved, with their relative
 paths preserved, to a directory such as `~/.dotfiles_backup_YYYYMMDD_HHMMSS_*`.
@@ -25,7 +25,7 @@ and interactive helper block alone.
 
 ```text
 ./install.sh --dry-run          # Show stages without running them
-./install.sh --skip-system      # Skip apt packages (no sudo required)
+./install.sh --skip-system      # Skip apt packages and sudo curl installers (no sudo required)
 ./install.sh --skip-dotfiles    # Skip dotfile links and shell PATH setup
 ./install.sh --skip-user-tools  # Skip curl, npm, Cargo, Go, uv, .NET, and Neovim
 ./install.sh --help
@@ -41,12 +41,14 @@ your shell must already include `~/.local/bin` in `PATH`.
 ## Individual setup scripts
 
 The focused scripts can also be run separately as your user, except
-`scripts/system/apt.sh`, which must be run with `sudo`:
+`scripts/system/apt.sh` and `scripts/tools/sudocurl.sh`, which must be run with
+`sudo`:
 
 - `scripts/dotfiles/install-dot-files.sh` — link configuration into `$HOME`,
   back up conflicts, and add idempotent Bash startup hooks.
 - `scripts/system/apt.sh` — install system packages on Debian stable or Ubuntu
   LTS, including `bat`, `fzf`, and `jq`.
+- `scripts/tools/sudocurl.sh` — install system-wide tools via `curl` (Starship).
 - `scripts/tools/neovim.sh` — install or update Neovim from the official stable
   Linux archive. Versioned releases live under `~/.local/opt/nvim`; the active
   version is exposed as `~/.local/bin/nvim`, and old releases are retained.
