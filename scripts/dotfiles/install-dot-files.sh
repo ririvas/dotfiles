@@ -20,6 +20,7 @@ files_to_link=(
     ".config/nvim/lazyvim.json"
     ".config/nvim/lua"
     ".config/starship.toml"
+    ".config/opencode/cli.json"
     ".config/dotfiles/interactive.bash"
 )
 
