@@ -3,10 +3,6 @@ return {
   {
     'itchyny/lightline.vim',
     lazy = false,
-    dependencies = {
-      'shinchu/lightline-gruvbox.vim',
-      'maximbaz/lightline-ale',
-    },
     init = function()
       vim.g.lightline = {
         colorscheme = 'one',
@@ -15,7 +11,4 @@ return {
     end
   },
   
-  -- Lightline dependencies
-  'shinchu/lightline-gruvbox.vim',
-  'maximbaz/lightline-ale',
 }

@@ -5,7 +5,6 @@ return {
 		cmd = "Telescope",
 		dependencies = {
 			"nvim-lua/plenary.nvim",
-			"BurntSushi/ripgrep", -- better grep
 			"isak102/telescope-git-file-history.nvim",
 			"nvim-telescope/telescope-ui-select.nvim",
 		},
@@ -47,10 +46,6 @@ return {
 					selection_caret = " ",
 					path_display = { "smart" },
 				},
-				-- Your custom pickers configuration
-				pickers = {},
-				-- Extension configuration
-				extensions = {},
 			})
 			require("telescope").load_extension("ui-select")
 		end,

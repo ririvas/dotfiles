@@ -8,17 +8,6 @@ vim.opt.smartindent = true
 vim.opt.number = true
 vim.opt.relativenumber = true
 
--- Plugin settings
-vim.g.db_ui_execute_on_save = 0
-vim.g.copilot_enabled = 0
-vim.g.vimspector_enable_mappings = "HUMAN"
-vim.g.mkdp_echo_preview_url = 1
-
--- Lightline settings
-vim.g.lightline = {
-  colorscheme = "one",
-}
-
 -- Theme settings
 vim.o.background = "light"
 

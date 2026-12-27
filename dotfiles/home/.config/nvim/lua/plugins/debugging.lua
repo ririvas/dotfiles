@@ -5,8 +5,6 @@ return {
     lazy = true,
     dependencies = {
       "nvim-neotest/nvim-nio",
-      "rcarriga/nvim-dap-ui",
-      "mfussenegger/nvim-dap-python",
     },
     config = function()
       local dap = require("dap")
@@ -166,6 +164,4 @@ return {
     end,
   },
 
-  -- NVim-NIO dependency
-  "nvim-neotest/nvim-nio",
 }

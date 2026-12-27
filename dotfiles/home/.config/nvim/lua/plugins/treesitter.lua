@@ -4,9 +4,6 @@ return {
     "nvim-treesitter/nvim-treesitter",
     build = ":TSUpdate",
     lazy = false,
-    dependencies = {
-      "OXY2DEV/markview.nvim",
-    },
     opts = {
       ensure_installed = {
         "c",
@@ -33,20 +30,4 @@ return {
     },
   },
 
-  -- Markview (depends on Treesitter)
-  {
-    "OXY2DEV/markview.nvim",
-    lazy = false,
-    enabled = false,
-    priority = 49,
-    config = function()
-      require("markview").setup({
-        preview = {
-          filetypes = { "md", "markdown", "codecompanion", "copilot-chat" },
-          ignore_buftypes = {},
-          icon_provide = "devicons",
-        },
-      })
-    end,
-  },
 }

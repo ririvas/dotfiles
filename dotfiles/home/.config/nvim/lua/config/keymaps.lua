@@ -25,7 +25,6 @@ vim.keymap.set('n', '<space>cD', vim.lsp.buf.type_definition, { desc = 'Type def
 vim.keymap.set('n', '<space>cR', vim.lsp.buf.rename, { desc = 'Rename' })
 vim.keymap.set('n', '<space>ca', vim.lsp.buf.code_action, { desc = 'Code action' })
 vim.keymap.set('n', '<space>cr', vim.lsp.buf.references, { desc = 'References' })
---vim.keymap.set('n', '<space>fr', function() vim.lsp.buf.format({ async = true }) end, { desc = 'Format' })
 
 -- nvim-dap bindings
 vim.keymap.set('n', '<F5>', function() require('dap').continue() end, { desc = 'Continue' })

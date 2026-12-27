@@ -1,4 +1,3 @@
-# install uv (if missing)
 command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
 
 uv python install 3.9 --native-tls

@@ -38,7 +38,6 @@ return {
 	-- TypeScript support
 	{
 		"pmizio/typescript-tools.nvim",
-		enabled = true,
 		ft = { "typescript", "typescriptreact", "javascript", "javascriptreact" },
 		dependencies = {
 			"nvim-lua/plenary.nvim",
@@ -56,21 +55,7 @@ return {
 	},
 
 	{
-		"nvimtools/none-ls.nvim",
-		enabled = true,
-		optional = true,
-		dependencies = {
-			"MunifTanjim/prettier.nvim",
-		},
-		opts = function(_, opts)
-			local nls = require("null-ls")
-			opts.sources = opts.sources or {}
-			table.insert(opts.sources, nls.builtins.formatting.csharpier)
-		end,
-	},
-	{
 		"stevearc/conform.nvim",
-		enabled = true,
 		optional = true,
 		dependencies = {
 			"MunifTanjim/prettier.nvim",
@@ -82,15 +67,10 @@ return {
 				razor = { "csharpier" },
 			},
 			-- formatters = {
-			--   csharpier = {
-			--     command = "dotnet-csharpier",
-			--     args = { "--write-stdout" },
-			--   },
 			--   stylua = {
 			--     prepend_args = { "--indent-type", "Spaces", "--indent-width", "2" },
 			--   },
 			-- },
 		},
 	},
-	"nvim-lua/plenary.nvim",
 }
