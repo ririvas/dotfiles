@@ -21,6 +21,8 @@ files_to_link=(
     ".config/nvim/lua"
     ".config/starship.toml"
     ".config/opencode/cli.json"
+    ".config/tmux/tmux.conf"
+    ".config/blesh/init.sh"
     ".config/dotfiles/interactive.bash"
 )
 

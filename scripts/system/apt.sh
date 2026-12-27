@@ -91,9 +91,11 @@ packages=(
     dvipng
     btop
     build-essential
+    bash-completion
     gh
     ripgrep
     screen
+    tmux
     xclip
     nmap
     net-tools

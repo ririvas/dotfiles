@@ -23,7 +23,7 @@ return {
 			"nvim-telescope/telescope.nvim",
 		},
 		opts = {
-			model = "gpt-6.2-sol",
+			model = "gpt-6.1-sol",
 			trusted_tools = true,
 			auto_insert_mode = true,
 			keymap_prefix = { "<leader>a", desc = "CopilotChat" },

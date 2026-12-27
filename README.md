@@ -27,7 +27,7 @@ and interactive helper block alone.
 ./install.sh --dry-run          # Show stages without running them
 ./install.sh --skip-system      # Skip apt packages and sudo curl installers (no sudo required)
 ./install.sh --skip-dotfiles    # Skip dotfile links and shell PATH setup
-./install.sh --skip-user-tools  # Skip curl, npm, Cargo, Go, uv, .NET, and Neovim
+./install.sh --skip-user-tools  # Skip curl, ble.sh, npm, Cargo, Go, uv, .NET, and Neovim
 ./install.sh --help
 ```
 
@@ -47,11 +47,14 @@ The focused scripts can also be run separately as your user, except
 - `scripts/dotfiles/install-dot-files.sh` — link configuration into `$HOME`,
   back up conflicts, and add idempotent Bash startup hooks.
 - `scripts/system/apt.sh` — install system packages on Debian stable or Ubuntu
-  LTS, including `bat`, `fzf`, and `jq`.
+  LTS, including `bash-completion`, `bat`, `fzf`, and `jq`.
 - `scripts/tools/sudocurl.sh` — install system-wide tools via `curl` (Starship).
 - `scripts/tools/neovim.sh` — install or update Neovim from the official stable
   Linux archive. Versioned releases live under `~/.local/opt/nvim`; the active
   version is exposed as `~/.local/bin/nvim`, and old releases are retained.
+- `scripts/tools/blesh.sh` — install a pinned prebuilt `ble.sh` release and its
+  fzf integration under `~/.local/share/dotfiles/blesh/`. It does not require
+  build tools or `sudo`.
 - Other scripts in `scripts/tools/` install `curl`, `npm`, Cargo, Go, `uv`, and
   .NET tools. Cargo installs `git-delta`; Go tools install to `~/.local/bin`,
   including Mike Farah's `yq`. The .NET setup installs `netcoredbg` for
@@ -62,5 +65,8 @@ Dotfiles are stored under `dotfiles/home/` and linked into `$HOME` by the
 dotfiles installer. Third-party .NET install scripts live under
 `scripts/vendor/`.
 
-Interactive Bash enables fzf keybindings and completion (Ctrl-R history search
-and Ctrl-T file selection). Debian's `batcat` command is exposed as `bat`.
+Interactive Bash loads `bash-completion` before fzf completion. When `ble.sh` is
+installed, its fzf-specific integration replaces the standard fzf Bash scripts
+to preserve fzf keybindings and completion (Ctrl-R history search and Ctrl-T
+file selection) without conflicting with ble.sh. Without ble.sh, the standard
+fzf scripts are used. Debian's `batcat` command is exposed as `bat`.
