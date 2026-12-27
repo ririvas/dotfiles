@@ -73,7 +73,8 @@ The focused scripts can also be run separately as your user, except
 - `scripts/dotfiles/install-dot-files.sh` — link configuration into `$HOME`,
   back up conflicts, and add idempotent Bash startup hooks.
 - `scripts/system/apt.sh` — install system packages on Debian stable or Ubuntu
-  LTS, including `bash-completion`, `bat`, `fzf`, and `jq`.
+  LTS, including `bash-completion`, `bat`, `fzf`, `jq`, `strace`, `lsof`, and
+  `sysstat` (`pidstat` and `iostat`).
 - `scripts/tools/sudocurl.sh` — install system-wide tools via `curl` (Starship).
 - `scripts/tools/neovim.sh` — install or update Neovim from the official stable
   Linux archive. Versioned releases live under `~/.local/opt/nvim`; the active
@@ -89,8 +90,8 @@ The focused scripts can also be run separately as your user, except
 - Other scripts in `scripts/tools/` install `curl`, `npm`, Cargo, Go, `uv`, and
   .NET tools. Cargo installs `git-delta`; Go tools install to `~/.local/bin`,
   including Mike Farah's `yq`. The .NET setup installs `netcoredbg` for
-  Neovim's debugger, `dotnet-counters`, `dotnet-dump`, `dotnet-trace`, and
-  `dotnet-outdated-tool` (`dotnet outdated`).
+  Neovim's debugger, `dotnet-counters`, `dotnet-dump`, `dotnet-trace`,
+  `dotnet-stack`, and `dotnet-outdated-tool` (`dotnet outdated`).
 
 Run `./tests/powershell-installer.sh` to check PowerShell installer dry-runs in
 an isolated temporary home without downloading or installing PowerShell.

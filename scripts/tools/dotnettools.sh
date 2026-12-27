@@ -23,6 +23,7 @@ install_or_update_global_tool csharpier
 install_or_update_global_tool dotnet-counters
 install_or_update_global_tool dotnet-dump
 install_or_update_global_tool dotnet-trace
+install_or_update_global_tool dotnet-stack
 install_or_update_global_tool dotnet-outdated-tool
 if awk -F. '$1 >= 11 { found = 1 } END { exit !found }' <<<"$(dotnet --list-sdks)"; then
     install_or_update_global_tool csharprepl

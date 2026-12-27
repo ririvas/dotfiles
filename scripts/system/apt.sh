@@ -102,6 +102,9 @@ packages=(
     dnsutils
     wireshark
     lnav
+    strace
+    lsof
+    sysstat
     libsecret-1-0
 )
 DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}"
