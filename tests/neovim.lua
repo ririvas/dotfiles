@@ -62,6 +62,13 @@ end)
 test("LSP options preserve capabilities and shortcuts", function()
   local spec = dofile(root .. "lua/plugins/lsp.lua")
   local old_blink = package.loaded["blink.cmp"]
+  local old_exepath, old_executable = vim.fn.exepath, vim.fn.executable
+  vim.fn.exepath = function()
+    return ""
+  end
+  vim.fn.executable = function()
+    return 0
+  end
   package.loaded["blink.cmp"] = {
     get_lsp_capabilities = function(caps, include_defaults)
       assert(include_defaults)
@@ -80,8 +87,9 @@ test("LSP options preserve capabilities and shortcuts", function()
   local ok, err = xpcall(function()
     assert(spec[2].config == nil, "LazyVim LSP config must not be replaced")
     spec[2].opts(nil, opts)
-    assert(opts.servers.pyright and opts.servers.html)
+    assert(opts.servers.pyright and opts.servers.html and opts.servers.bashls)
     assert(opts.servers.gopls and opts.servers.jsonls and opts.servers.lua_ls)
+    assert(opts.servers.powershell_es.enabled == false, "missing pwsh must not enable PowerShell LSP")
     assert(opts.servers.ts_ls.enabled == false and opts.servers.roslyn.enabled == false)
     assert(opts.servers["*"].capabilities.workspace.fileOperations.didRename)
     assert(opts.servers["*"].capabilities.textDocument.completion.snippetSupport)
@@ -89,8 +97,30 @@ test("LSP options preserve capabilities and shortcuts", function()
     assert(keys[1][1] == "<leader>cr" and keys[1][2] == vim.lsp.buf.references)
     assert(keys[2][1] == "<leader>cR" and keys[2][2] == vim.lsp.buf.rename)
     assert(vim.tbl_contains(spec[1].opts.ensure_installed, "ts_ls"))
+    assert(vim.tbl_contains(spec[1].opts.ensure_installed, "powershell_es"))
+    assert(vim.tbl_contains(spec[3].opts.ensure_installed, "shellcheck"))
+
+    vim.fn.exepath = function()
+      return "/usr/bin/pwsh"
+    end
+    local present = { servers = { ["*"] = { capabilities = {}, keys = {} } } }
+    spec[2].opts(nil, present)
+    assert(present.servers.powershell_es.shell == "/usr/bin/pwsh")
+    assert(present.servers.powershell_es.enabled ~= false)
+
+    vim.fn.exepath = function()
+      return ""
+    end
+    vim.fn.executable = function(path)
+      assert(path == vim.fn.expand("~/.local/bin/pwsh"))
+      return 1
+    end
+    local local_install = { servers = { ["*"] = { capabilities = {}, keys = {} } } }
+    spec[2].opts(nil, local_install)
+    assert(local_install.servers.powershell_es.shell == vim.fn.expand("~/.local/bin/pwsh"))
   end, debug.traceback)
   package.loaded["blink.cmp"] = old_blink
+  vim.fn.exepath, vim.fn.executable = old_exepath, old_executable
   assert(ok, err)
 end)
 
@@ -238,6 +268,8 @@ test("snippets, parsers, and theme settings", function()
   assert(treesitter.build == nil and treesitter.opts.auto_install == nil)
   local colors = dofile(root .. "lua/plugins/colorscheme.lua")
   assert(colors[1].opts.colorscheme == "vscode")
+  dofile(root .. "lua/config/options.lua")
+  assert(vim.o.background == "dark")
   for i = 2, #colors do
     assert(colors[i].lazy == true)
   end

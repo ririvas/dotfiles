@@ -9,7 +9,7 @@ vim.opt.number = true
 vim.opt.relativenumber = true
 
 -- Theme settings
-vim.o.background = "light"
+vim.o.background = "dark"
 
 -- ripgrep
 vim.opt.grepprg = "rg --vimgrep"

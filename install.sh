@@ -19,8 +19,8 @@ Options:
   --dry-run          Show the stages without running them
   --skip-system      Skip apt packages and sudo curl installers (no sudo)
   --skip-dotfiles    Skip dotfile links and managed shell PATH setup
-  --skip-user-tools  Skip curl, ble.sh, npm, Cargo, Go, uv, .NET, and Neovim
-                     setup
+  --skip-user-tools  Skip curl, ble.sh, npm, Cargo, Go, uv, .NET, Neovim, and
+                     PowerShell setup
   -h, --help         Show this help
 
 The system package stage supports Debian stable (including Crostini) and Ubuntu
@@ -151,6 +151,7 @@ if [[ "$SKIP_USER_TOOLS" == false ]]; then
     run_curl_installers
     run_user_script tools/blesh.sh
     run_user_script tools/neovim.sh
+    run_user_script tools/powershell.sh
     run_user_script tools/npm.sh
     run_user_script tools/cargo.sh
     run_user_script tools/go.sh

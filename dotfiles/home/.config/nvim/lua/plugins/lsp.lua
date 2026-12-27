@@ -3,7 +3,7 @@ return {
 		"mason-org/mason-lspconfig.nvim",
 		opts = {
 			-- typescript-tools uses the TypeScript installation from this package.
-			ensure_installed = { "ts_ls" },
+			ensure_installed = { "ts_ls", "powershell_es" },
 		},
 	},
 	{
@@ -12,6 +12,21 @@ return {
 		opts = function(_, opts)
 			opts.servers.pyright = opts.servers.pyright or {}
 			opts.servers.html = opts.servers.html or {}
+			opts.servers.bashls = opts.servers.bashls or {}
+			opts.servers.powershell_es = opts.servers.powershell_es or {}
+			local pwsh = vim.fn.exepath("pwsh")
+			if pwsh == "" then
+				local local_pwsh = vim.fn.expand("~/.local/bin/pwsh")
+				if vim.fn.executable(local_pwsh) == 1 then
+					pwsh = local_pwsh
+				end
+			end
+			if pwsh == "" then
+				-- Keep startup quiet until PowerShell is installed; restart Neovim afterward.
+				opts.servers.powershell_es.enabled = false
+			else
+				opts.servers.powershell_es.shell = pwsh
+			end
 			-- These servers are managed by typescript-tools and roslyn.nvim instead.
 			opts.servers.ts_ls = { enabled = false }
 			opts.servers.roslyn = { enabled = false }
@@ -23,6 +38,10 @@ return {
 				{ "<leader>cR", vim.lsp.buf.rename, desc = "Rename", has = "rename" },
 			})
 		end,
+	},
+	{
+		"mason-org/mason.nvim",
+		opts = { ensure_installed = { "shellcheck" } },
 	},
 	-- TypeScript support
 	{

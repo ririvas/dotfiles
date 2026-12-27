@@ -5,8 +5,14 @@ Built with LazyVim.
 ## Language servers
 
 Mason installs the language servers configured by LazyVim and its enabled
-extras, including Go, JSON, HTML, Lua, Markdown, and Python servers. It can
-download missing servers and formatting tools when Neovim starts.
+extras, including Bash, PowerShell, Go, JSON, HTML, Lua, Markdown, and Python
+servers. It can download missing servers, ShellCheck, and formatting tools when
+Neovim starts. The Bash language server uses ShellCheck for diagnostics and the
+existing `shfmt` configuration for formatting.
+
+PowerShell Editor Services requires `pwsh`. The dotfiles installer installs it
+as a user tool if it is missing; if you install it while Neovim is running,
+restart Neovim to enable the language server.
 
 Ensure `~/.dotnet/tools` is on `PATH`. Razor and CSHTML support is provided by
 Roslyn co-hosting and does not require a separate RZLS installation.

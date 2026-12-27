@@ -27,7 +27,7 @@ and interactive helper block alone.
 ./install.sh --dry-run          # Show stages without running them
 ./install.sh --skip-system      # Skip apt packages and sudo curl installers (no sudo required)
 ./install.sh --skip-dotfiles    # Skip dotfile links and shell PATH setup
-./install.sh --skip-user-tools  # Skip curl, ble.sh, npm, Cargo, Go, uv, .NET, and Neovim
+./install.sh --skip-user-tools  # Skip user tools, including Neovim and PowerShell
 ./install.sh --help
 ```
 
@@ -35,8 +35,9 @@ Run `--skip-system --skip-user-tools` to install only the dotfiles. Do not run
 `install.sh` with `sudo`; it intentionally rejects root execution to prevent
 user files and tools from being installed with root ownership.
 
-If you use `--skip-dotfiles`, Neovim still installs to `~/.local/bin/nvim`, but
-your shell must already include `~/.local/bin` in `PATH`.
+If you use `--skip-dotfiles`, Neovim and any PowerShell installed by this
+repository are exposed under `~/.local/bin`, but your shell must already
+include it in `PATH`.
 
 ## Agent history retention
 
@@ -77,6 +78,11 @@ The focused scripts can also be run separately as your user, except
 - `scripts/tools/neovim.sh` — install or update Neovim from the official stable
   Linux archive. Versioned releases live under `~/.local/opt/nvim`; the active
   version is exposed as `~/.local/bin/nvim`, and old releases are retained.
+- `scripts/tools/powershell.sh` — reuse an existing `pwsh`, or install a pinned,
+  checksum-verified PowerShell LTS archive for Linux x86-64 or ARM64 under
+  `~/.local/opt`, with `~/.local/bin/pwsh` as the entry point. Existing
+  PowerShell installations are not upgraded or replaced. Run it with `--dry-run`
+  to preview the action.
 - `scripts/tools/blesh.sh` — install a pinned prebuilt `ble.sh` release and its
   fzf integration under `~/.local/share/dotfiles/blesh/`. It does not require
   build tools or `sudo`.
@@ -85,6 +91,9 @@ The focused scripts can also be run separately as your user, except
   including Mike Farah's `yq`. The .NET setup installs `netcoredbg` for
   Neovim's debugger, `dotnet-counters`, `dotnet-dump`, `dotnet-trace`, and
   `dotnet-outdated-tool` (`dotnet outdated`).
+
+Run `./tests/powershell-installer.sh` to check PowerShell installer dry-runs in
+an isolated temporary home without downloading or installing PowerShell.
 
 Dotfiles are stored under `dotfiles/home/` and linked into `$HOME` by the
 dotfiles installer. Third-party .NET install scripts live under
