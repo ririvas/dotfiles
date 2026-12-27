@@ -39,7 +39,7 @@ return {
           module = "blink.cmp.sources.snippets",
           min_keyword_length = 3,
           opts = {
-            friendly_snippets = false,
+            friendly_snippets = true,
             search_paths = { vim.fn.stdpath("config") .. "/snippets/nvim" },
           },
         },

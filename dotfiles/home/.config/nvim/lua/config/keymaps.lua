@@ -1,5 +1,4 @@
 -- General keymaps
-vim.keymap.set('n', 't', '<cmd>tabnew<CR>', { desc = 'New tab' })
 vim.keymap.set("n", "<leader>j", "<C-o>", { desc = "[j]ump back" })
 
 -- Copy/paste with system clipboard
@@ -16,7 +15,6 @@ vim.keymap.set("t", "<C-n>", [[<C-\><C-n>]], { noremap = true, desc = "Terminal:
 
 vim.keymap.set('n', '<space>ce', vim.diagnostic.open_float, { desc = 'Open diagnostic float' })
 -- LSP Mappings
-vim.keymap.set('n', '<space>cD', vim.lsp.buf.declaration, { desc = 'Go to declaration' })
 vim.keymap.set('n', '<space>cd', vim.lsp.buf.definition, { desc = 'Go to definition' })
 vim.keymap.set('n', '<space>cv', vim.lsp.buf.hover, { desc = 'Hover' })
 vim.keymap.set('n', '<space>ci', vim.lsp.buf.implementation, { desc = 'Go to implementation' })

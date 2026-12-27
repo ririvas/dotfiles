@@ -1,38 +1,26 @@
 return {
+  { "LazyVim/LazyVim", opts = { colorscheme = "vscode" } },
   -- Colorscheme collection
   {
     "catppuccin/nvim",
     name = "catppuccin",
-    priority = 1000, -- Make sure to load this before all the other start plugins
-    lazy = false,
+    lazy = true,
   },
   {
     "ellisonleao/gruvbox.nvim",
-    priority = 1000,
-    lazy = false,
+    lazy = true,
   },
   {
     "folke/tokyonight.nvim",
-    priority = 1000,
-    lazy = false,
+    lazy = true,
   },
   {
     "Mofiqul/vscode.nvim",
-    priority = 1000,
-    lazy = false,
-    config = function()
-      require("vscode").setup({
-        -- Alternatively you can set style in setup
-        -- style = 'light'
-      })
-
-      -- Enable transparent background
-      require("vscode").load()
-    end,
+    lazy = true,
+    opts = {},
   },
   {
     "projekt0n/github-nvim-theme",
-    priority = 1000,
-    lazy = false,
+    lazy = true,
   },
 }

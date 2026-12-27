@@ -24,104 +24,79 @@ return {
         args = { "--interpreter=vscode" },
       }
 
-      -- Define dotnet helpers
-      vim.g.dotnet_build_project = function()
-        local default_path = vim.fn.getcwd() .. "/"
-        if vim.g["dotnet_last_proj_path"] ~= nil then
-          default_path = vim.g["dotnet_last_proj_path"]
+      local last_project_path
+      local last_dll_path
+
+      local function build_project()
+        local path = vim.fn.input("Path to your *proj file: ", last_project_path or (vim.fn.getcwd() .. "/"), "file")
+        if path == "" then
+          return false
         end
-        local path = vim.fn.input("Path to your *proj file", default_path, "file")
-        vim.g["dotnet_last_proj_path"] = path
-        local cmd = "dotnet build -c Debug " .. path .. " > /dev/null"
-        print("")
-        print("Cmd to execute: " .. cmd)
-        local f = os.execute(cmd)
-        if f == 0 then
-          print("\nBuild: ✔️ ")
-        else
-          print("\nBuild: ❌ (code: " .. f .. ")")
+        last_project_path = path
+
+        local ok, result = pcall(function()
+          return vim.system({ "dotnet", "build", "-c", "Debug", path }, { text = true }):wait()
+        end)
+        if not ok then
+          vim.notify("Could not start dotnet build: " .. tostring(result), vim.log.levels.ERROR)
+          return false
         end
+        if result.code ~= 0 then
+          local output = vim.trim(result.stderr or "")
+          if output == "" then
+            output = vim.trim(result.stdout or "")
+          end
+          vim.notify("dotnet build failed (exit " .. tostring(result.code) .. ")\n" .. output, vim.log.levels.ERROR)
+          return false
+        end
+        vim.notify("dotnet build succeeded", vim.log.levels.INFO)
+        return true
       end
 
-      vim.g.dotnet_get_dll_path = function()
-        local request = function()
-          return vim.fn.input("Path to dll", vim.fn.getcwd() .. "/bin/Debug/", "file")
-        end
-
-        if vim.g["dotnet_last_dll_path"] == nil then
-          vim.g["dotnet_last_dll_path"] = request()
-        else
-          if
-            vim.fn.confirm("Do you want to change the path to dll?\n" .. vim.g["dotnet_last_dll_path"], "&yes\n&no", 2)
-            == 1
-          then
-            vim.g["dotnet_last_dll_path"] = request()
+      local function get_dll_path()
+        if last_dll_path then
+          local choice = vim.fn.confirm("Change the DLL path?\n" .. last_dll_path, "&yes\n&no", 2)
+          if choice == 0 then
+            return dap.ABORT
+          elseif choice == 2 then
+            return last_dll_path
           end
         end
-
-        return vim.g["dotnet_last_dll_path"]
-      end
-      local function load_launch_json()
-        local launch_json_path = vim.fn.getcwd() .. "/.vscode/launch.json"
-        if vim.fn.filereadable(launch_json_path) == 1 then
-          local content = vim.fn.readfile(launch_json_path)
-          local launch_config = vim.fn.json_decode(table.concat(content, "\n"))
-          return launch_config.configurations
+        local path = vim.fn.input("Path to dll: ", last_dll_path or (vim.fn.getcwd() .. "/bin/Debug/"), "file")
+        if path == "" then
+          return dap.ABORT
         end
-        return nil
+        last_dll_path = path
+        return path
       end
 
-      local function get_dotnet_config()
-        local launch_configs = load_launch_json()
+      -- nvim-dap reads launch.json itself, but does not execute VS Code tasks.
+      dap.listeners.on_config["dotfiles.coreclr_prelaunch"] = function(config)
+        if config.type == "coreclr" and config.preLaunchTask then
+          vim.notify(
+            'VS Code preLaunchTask "' .. config.preLaunchTask .. '" was not run; run it manually before debugging.',
+            vim.log.levels.WARN
+          )
+        end
+        return config
+      end
 
-        if launch_configs then
-          for _, config in ipairs(launch_configs) do
-            if config.type == "coreclr" and config.request == "launch" then
-              local result = {
-                type = "coreclr",
-                name = config.name or "launch - netcoredbg",
-                request = "launch",
-                program = function()
-                  -- Get program from launch.json, expand variables if needed
-                  local program_path = config.program:gsub("${workspaceFolder}", vim.fn.getcwd())
-
-                  -- Check for preLaunchTask
-                  if config.preLaunchTask then
-                    if
-                      vim.fn.confirm('Run preLaunchTask "' .. config.preLaunchTask .. '" first?', "&yes\n&no", 1) == 1
-                    then
-                      -- Execute build command
-                      vim.cmd("!dotnet build")
-                    end
-                  end
-
-                  return program_path
-                end,
-                args = config.args or {},
-              }
-              return { result }
+      local fallback = {
+        {
+          type = "coreclr",
+          name = "launch - netcoredbg (choose DLL)",
+          request = "launch",
+          program = function()
+            local choice = vim.fn.confirm("Should I recompile first?", "&yes\n&no", 2)
+            if choice == 0 or (choice == 1 and not build_project()) then
+              return dap.ABORT
             end
-          end
-        end
-
-        -- fallback .NET configuration
-        return {
-          {
-            type = "coreclr",
-            name = "launch - netcoredbg",
-            request = "launch",
-            program = function()
-              if vim.fn.confirm("Should I recompile first?", "&yes\n&no", 2) == 1 then
-                vim.g.dotnet_build_project()
-              end
-              return vim.g.dotnet_get_dll_path()
-            end,
-          },
-        }
-      end
-
-      dap.configurations.cs = get_dotnet_config()
-      dap.configurations.fsharp = get_dotnet_config()
+            return get_dll_path()
+          end,
+        },
+      }
+      dap.configurations.cs = fallback
+      dap.configurations.fsharp = vim.deepcopy(fallback)
     end,
   },
   -- DAP UI - visual debugger interface
@@ -160,8 +135,27 @@ return {
     },
     ft = "python",
     config = function()
-      require("dap-python").setup("python3")
+      local python = vim.env.NVIM_DEBUGPY_PYTHON
+      if not python or python == "" then
+        python = vim.fn.stdpath("data") .. "/debugpy/bin/python"
+      end
+      python = vim.fn.expand(python)
+      require("dap-python").setup(python)
+
+      local dap = require("dap")
+      local adapter = dap.adapters.python
+      local function checked_adapter(callback, config)
+        if config.request ~= "attach" and vim.fn.executable(python) ~= 1 then
+          vim.notify(
+            "Python debug adapter not found: " .. python .. ". See the Neovim README for setup.",
+            vim.log.levels.ERROR
+          )
+          return
+        end
+        adapter(callback, config)
+      end
+      dap.adapters.python = checked_adapter
+      dap.adapters.debugpy = checked_adapter
     end,
   },
-
 }

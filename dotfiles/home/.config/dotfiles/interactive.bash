@@ -4,6 +4,9 @@ if [[ $- != *i* ]]; then
     return 0
 fi
 
+# Keep OpenCode local history and tool data from automatic pruning.
+export OPENCODE_DISABLE_PRUNE=true
+
 # Prefer user-installed commands in both login and non-login shells.
 path_prepend_unique() {
     local requested_path=$1

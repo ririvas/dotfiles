@@ -38,6 +38,31 @@ user files and tools from being installed with root ownership.
 If you use `--skip-dotfiles`, Neovim still installs to `~/.local/bin/nvim`, but
 your shell must already include `~/.local/bin` in `PATH`.
 
+## Agent history retention
+
+The dotfiles installer links user-level settings that retain local coding-agent
+history for at least six months: Claude Code transcript cleanup is set to 365
+days, Codex history persistence is enabled without a size cap, Gemini CLI
+sessions are retained for 365 days without a count cap, and Antigravity CLI
+prompt history is unlimited. Antigravity App conversation history is unlimited
+by default; keep conversation history enabled in Antigravity IDE settings.
+
+OpenCode session data is local. `OPENCODE_DISABLE_PRUNE=true` is set for
+interactive shells and systemd user services to disable pruning of old data. An
+already-running shared OpenCode service does not inherit later environment
+changes; after active sessions finish, apply the service environment with
+`opencode service set env OPENCODE_DISABLE_PRUNE true`, then start the service
+again. This intentionally restarts the shared service.
+
+These are user-level defaults; project or managed settings may override them.
+Review workspace-level settings on each machine. The settings retain data on the
+machine; they are not backups or cross-machine sync. Agent transcripts can
+contain prompts, file contents, and tool output, so protect both the live data
+and any backups. The installer moves conflicting agent settings into a
+`~/.dotfiles_backup_*/` directory before linking these minimal settings. Merge
+any custom settings you need from those backups. This repository's installer
+supports Linux; deploy equivalent settings manually on other operating systems.
+
 ## Individual setup scripts
 
 The focused scripts can also be run separately as your user, except

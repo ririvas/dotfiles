@@ -1,38 +1,27 @@
 return {
-	-- LSP Management
-	{
-		"mason-org/mason.nvim",
-		lazy = false,
-		config = function()
-			require("mason").setup({})
-		end,
-	},
 	{
 		"mason-org/mason-lspconfig.nvim",
-		lazy = false,
-		dependencies = { "mason-org/mason.nvim" },
-		config = function()
-			require("mason-lspconfig").setup({
-				automatic_enable = false, -- setting this to true messes with roslyn?
-				ensure_installed = { "pyright", "html", "lua_ls", "ts_ls" },
-			})
-		end,
+		opts = {
+			-- typescript-tools uses the TypeScript installation from this package.
+			ensure_installed = { "ts_ls" },
+		},
 	},
 	{
 		"neovim/nvim-lspconfig",
-		lazy = false,
-		dependencies = {
-			"mason-org/mason-lspconfig.nvim",
-		},
-		config = function(_, opts)
-			for server, config in pairs(opts.servers) do
-				-- LSP capabilities for completions
-				local capabilities = vim.lsp.protocol.make_client_capabilities()
-				capabilities = require("blink.cmp").get_lsp_capabilities(capabilities)
-				config.capabilities = capabilities
-				vim.lsp.config(server, config)
-			end
-			vim.lsp.enable("pyright")
+		dependencies = { "saghen/blink.cmp" },
+		opts = function(_, opts)
+			opts.servers.pyright = opts.servers.pyright or {}
+			opts.servers.html = opts.servers.html or {}
+			-- These servers are managed by typescript-tools and roslyn.nvim instead.
+			opts.servers.ts_ls = { enabled = false }
+			opts.servers.roslyn = { enabled = false }
+
+			local common = opts.servers["*"]
+			common.capabilities = require("blink.cmp").get_lsp_capabilities(common.capabilities, true)
+			vim.list_extend(common.keys, {
+				{ "<leader>cr", vim.lsp.buf.references, desc = "References", has = "references" },
+				{ "<leader>cR", vim.lsp.buf.rename, desc = "Rename", has = "rename" },
+			})
 		end,
 	},
 	-- TypeScript support
